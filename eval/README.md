@@ -112,6 +112,12 @@ uv run --directory eval python -m dsh_bench_metrics.costs \
   --l2 runs/bl-usage.json --l3 runs/billing.csv --arm-map runs/arm-map.json
 ```
 
+For provider inference-detail XLSX exports,
+`dsh_bench.billing.ingest_inference_billing_xlsx` verifies every row's
+usage × unit price = list total and aggregates catalog, discount, voucher, and
+amount-due columns per arm. Key × day totals must not be attributed to individual
+runs when other traffic shares the Key.
+
 L1 is calculated directly from raw proxy tokens using `--cache-hit`,
 `--cache-miss`, and `--output` prices (defaults are the template's CNY/Mtok
 rates). L2 is server-side `bl` usage, and L3 is the provider billing export.
