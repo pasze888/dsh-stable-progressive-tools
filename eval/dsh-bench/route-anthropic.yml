@@ -1,0 +1,10 @@
+# Template only. The runner points baseURL at the local accounting proxy.
+- id: llm-deepseek
+  config:
+    baseURL: https://llm-4u0qzorx4kcorlog.cn-beijing.maas.aliyuncs.com/apps/anthropic
+- id: agent-default-model
+  config:
+    provider: deepseek-official
+    model: deepseek-v4.1-flash-1017
+# Supply DEEPSEEK_API_KEY from BAILIAN_PTC_API_KEY or BAILIAN_STABLE_API_KEY
+# in the corresponding arm process; never write either key into this file.

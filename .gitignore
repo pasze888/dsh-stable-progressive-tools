@@ -3,3 +3,7 @@ lib/
 coverage/
 *.log
 eval/.venv/
+eval/runs/
+.pytest_cache/
+__pycache__/
+*.pyc

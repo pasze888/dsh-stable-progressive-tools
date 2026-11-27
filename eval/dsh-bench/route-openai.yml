@@ -1,0 +1,21 @@
+# Fallback route template: use llm_provider=wb with the accounting proxy upstream.
+- id: llm-pi-ai
+  config:
+    providers:
+      bailian:
+        displayName: Bailian
+        # The wrapper fills this per arm from BAILIAN_PTC_API_KEY/BAILIAN_STABLE_API_KEY.
+        apiKeyEnv: WB_PROXY_API_KEY
+        api: openai-completions
+        baseURL: https://llm-4u0qzorx4kcorlog.cn-beijing.maas.aliyuncs.com/compatible-mode/v1
+        defaultInput: [text]
+        models:
+          - id: deepseek-v4.1-flash-1017
+            name: deepseek-v4.1-flash-1017
+            contextWindow: 400000
+            maxTokens: 65536
+            input: [text]
+- id: agent-default-model
+  config:
+    provider: bailian
+    model: deepseek-v4.1-flash-1017

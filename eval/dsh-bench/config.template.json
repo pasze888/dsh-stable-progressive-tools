@@ -1,0 +1,58 @@
+{
+  "model": "deepseek-v4.1-flash-1017",
+  "model_version_expected": "deepseek-v4.1-flash-1017",
+  "dsh_version_pin": "0.2.2-rc.2",
+  "dsh_command": null,
+  "permission_mode": "danger-full-access",
+  "isolation": "env",
+  "llm_provider": "deepseek",
+  "upstream": "https://llm-4u0qzorx4kcorlog.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+  "fallback_upstream": "https://llm-4u0qzorx4kcorlog.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+  "route": {
+    "primary_protocol": "anthropic",
+    "fallback_protocol": "openai-completions",
+    "fallback_note": "Switch llm_provider to wb and upstream to fallback_upstream only as a complete route change."
+  },
+  "common_patches": [],
+  "arms": {
+    "ptc": {
+      "profile": null,
+      "plugins": [],
+      "patches": ["${EVAL_DIR}/dsh-bench/overlays/preset-runtime-ptc.yml", "${EVAL_DIR}/dsh-bench/presets/ptc.yml"],
+      "proxy_port": 8701,
+      "preset": "ptc",
+      "api_key_env": "BAILIAN_PTC_API_KEY",
+      "enabled": true
+    },
+    "stable": {
+      "profile": null,
+      "plugins": [],
+      "patches": ["${EVAL_DIR}/dsh-bench/overlays/preset-runtime-stable.yml", "${EVAL_DIR}/dsh-bench/presets/stable.yml"],
+      "proxy_port": 8702,
+      "preset": "stable-ptc-eval",
+      "api_key_env": "BAILIAN_STABLE_API_KEY",
+      "enabled": true
+    }
+  },
+  "smoke_tasks": [],
+  "pre_repeats": 0,
+  "stages": {
+    "stage1": {"arms": ["ptc", "stable"], "rep_from": 0, "rep_to": 6, "slots_per_arm": 1}
+  },
+  "margin": 5,
+  "seed": 20261127,
+  "stagger_arms": false,
+  "interleaving": "AB/BA by (task, repeat); project runner owns ordering",
+  "grading": "after",
+  "keep_workdirs": "move",
+  "currency": "CNY",
+  "pricing_cny_per_mtok": {"cache_hit": 0.04, "cache_miss": 2, "output": 8, "off_peak_factor": 0.5},
+  "env": {},
+  "provider_retry": 3,
+  "provider_health_probes": 3,
+  "provider_probe_s": 30,
+  "provider_fail_threshold": 3,
+  "adaptive_slots": true,
+  "max_parallel": 2,
+  "slot_shards": 1
+}
