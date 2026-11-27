@@ -56,7 +56,7 @@ def _mock_server():
     return server
 
 
-def run_dry_run(output: str | Path) -> dict:
+def run_dry_run(output: str | Path, stable_variant: str = "stable") -> dict:
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     if not DSH_BIN.is_file():
@@ -81,10 +81,11 @@ def run_dry_run(output: str | Path) -> dict:
             patches = EVAL_DIR / "dsh-bench"
             preset_patch = patches / "presets" / f"{arm}.yml"
             if arm == "stable":
-                preset_patch = materialize_stable_preset(output)
+                preset_patch = materialize_stable_preset(output, stable_variant)
+            runtime_arm = stable_variant if arm == "stable" else arm
             command = [
                 "node", str(DSH_BIN), "--profile", f"offline-{arm}",
-                "--patch", str(patches / "overlays" / f"preset-runtime-{arm}.yml"),
+                "--patch", str(patches / "overlays" / f"preset-runtime-{runtime_arm}.yml"),
                 "--patch", str(preset_patch),
                 "--patch", str(route), "--json", "Return offline ok",
             ]
@@ -115,8 +116,9 @@ def run_dry_run(output: str | Path) -> dict:
             arms[arm] = records
         checks = preflight(
             EVAL_DIR / "dsh-bench" / "presets" / "ptc.yml",
-            EVAL_DIR / "dsh-bench" / "presets" / "stable.yml",
+            EVAL_DIR / "dsh-bench" / "presets" / f"{stable_variant}.yml",
             {arm: records[0] for arm, records in arms.items()},
+            ["read", "grep", "glob", "edit", "write"] if stable_variant == "stable-eager-write" else None,
         )
         report = {"passed": True, "isolation": "env", "isolation_strength": "soft", "preflight": checks, "arms": {}}
         for arm, records in arms.items():
@@ -140,8 +142,9 @@ def run_dry_run(output: str | Path) -> dict:
 def main(argv: list[str] | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", default=str(EVAL_DIR / "runs" / "offline-dry-run"))
+    parser.add_argument("--stable-variant", default="stable")
     args = parser.parse_args(argv)
-    report = run_dry_run(args.out)
+    report = run_dry_run(args.out, args.stable_variant)
     print(json.dumps(report, indent=2))
     return 0
 

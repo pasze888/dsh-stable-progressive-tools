@@ -21,7 +21,9 @@ mock endpoint and the project-owned accounting proxy. It fails unless:
 - `tool-web` is disabled on both arms and stable eager tools are exactly
   `read`, `grep`, and `glob`;
 - stable has a strictly shorter system prompt and exposes `search_tools` and
-  `describe_tools`, while stock PTC exposes neither;
+  `describe_tools`, while stock PTC exposes neither; expected Eager Tools are
+  checked per selected variant (the eager-write variant intentionally adds
+  `edit` and `write`);
 - non-Compaction `sys_sha256` and `tools_sha256` remain identical across turns.
 
 The proxy logs `sys_chars`, `sys_sha256`, `tools_sha256`, `tools_len`, Discovery
@@ -45,6 +47,11 @@ uv run --directory eval python -m dsh_bench.runner run \
   --out runs --tasks task-a task-b --reps 0 1 \
   --confirm-billing I_CONFIRM_BILLABLE_MODEL_CALLS
 ```
+
+The isolated `stable-eager-write` variant adds `edit` and `write` to Eager Tools
+without overwriting the frozen `stable-ptc-eval` preset. Select it with
+`--stable-variant stable-eager-write` for either the offline dry run or a
+confirmed real retest.
 
 `config.template.json` pins Bailian `deepseek-v4.1-flash-1017`, DSH rc.2, and
 `env` **soft isolation**. Output records retain that isolation label. The

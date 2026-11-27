@@ -34,7 +34,7 @@ def _preset(path: str | Path) -> dict:
     for document in documents:
         for entry in document.get("insert", []) if isinstance(document, dict) else []:
             config = entry.get("config", {})
-            if config.get("id") in {"ptc", "stable-ptc-eval"} and isinstance(config.get("plugins"), list):
+            if config.get("id") in {"ptc", "stable-ptc-eval", "stable-ptc-eager-write"} and isinstance(config.get("plugins"), list):
                 return entry
     raise PreflightError(f"{path}: no ptc or stable-ptc-eval preset declaration")
 
@@ -43,7 +43,7 @@ def _plugins(entry: dict) -> list[dict]:
     return entry["config"]["plugins"]
 
 
-def compare_preset_files(ptc_path: str | Path, stable_path: str | Path) -> dict:
+def compare_preset_files(ptc_path: str | Path, stable_path: str | Path, expected_eager_tools: list[str] | None = None) -> dict:
     ptc = _preset(ptc_path)
     stable = _preset(stable_path)
     for name, entry in (("ptc", ptc), ("stable", stable)):
@@ -55,8 +55,9 @@ def compare_preset_files(ptc_path: str | Path, stable_path: str | Path) -> dict:
         raise PreflightError("ptc: stable-progressive-tools must be absent")
     if len(stable_rows) != 1:
         raise PreflightError("stable: exactly one stable-progressive-tools row is required")
-    if stable_rows[0].get("config", {}).get("eagerTools") != ["read", "grep", "glob"]:
-        raise PreflightError("stable: eagerTools must be [read, grep, glob]")
+    expected_eager = expected_eager_tools or ["read", "grep", "glob"]
+    if stable_rows[0].get("config", {}).get("eagerTools") != expected_eager:
+        raise PreflightError(f"stable: eagerTools must be {expected_eager}")
     stable_without_plugin = [plugin for plugin in _plugins(stable) if plugin.get("id") != "stable-progressive-tools"]
     if _plugins(ptc) != stable_without_plugin:
         raise PreflightError("preset Tool Catalogs differ beyond stable-progressive-tools")
@@ -66,7 +67,7 @@ def compare_preset_files(ptc_path: str | Path, stable_path: str | Path) -> dict:
         for document in documents:
             for entry in document.get("insert", []):
                 config = entry.get("config", {})
-                if config.get("id") not in {"ptc", "stable-ptc-eval"}:
+                if config.get("id") not in {"ptc", "stable-ptc-eval", "stable-ptc-eager-write"}:
                     continue
                 entry["id"] = "preset"
                 config["id"] = "preset"
@@ -100,8 +101,8 @@ def validate_captures(captures: dict[str, dict]) -> dict:
     }
 
 
-def preflight(ptc_path: str | Path, stable_path: str | Path, captures: dict[str, dict]) -> dict:
-    return {"presets": compare_preset_files(ptc_path, stable_path), "requests": validate_captures(captures)}
+def preflight(ptc_path: str | Path, stable_path: str | Path, captures: dict[str, dict], expected_eager_tools: list[str] | None = None) -> dict:
+    return {"presets": compare_preset_files(ptc_path, stable_path, expected_eager_tools), "requests": validate_captures(captures)}
 
 
 def main(argv: list[str] | None = None):

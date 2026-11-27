@@ -60,9 +60,12 @@ def _bench_dir(value: str | None) -> Path:
 
 def _write_config(args) -> tuple[dict, Path]:
     config = materialize_config(args.config, _bench_dir(args.bench_dir))
+    stable_variant = getattr(args, "stable_variant", "stable")
+    expected_eager = ["read", "grep", "glob", "edit", "write"] if stable_variant == "stable-eager-write" else None
     compare_preset_files(
         EVAL_DIR / "dsh-bench" / "presets" / "ptc.yml",
-        EVAL_DIR / "dsh-bench" / "presets" / "stable.yml",
+        EVAL_DIR / "dsh-bench" / "presets" / f"{stable_variant}.yml",
+        expected_eager,
     )
     output = Path(args.out).resolve()
     output.mkdir(parents=True, exist_ok=True)
@@ -71,11 +74,15 @@ def _write_config(args) -> tuple[dict, Path]:
     config["dsh_home"] = str(output / "dsh-home")
     for index, arm in enumerate(("ptc", "stable"), 1):
         config["arms"][arm]["profile"] = f"p1200{index:02d}"
-        config["arms"][arm]["patches"][0] = str(materialize_runtime_driver(arm, output))
-    stable_source = EVAL_DIR / "dsh-bench" / "presets" / "stable.yml"
-    stable_resolved = materialize_stable_preset(output)
+        runtime_arm = stable_variant if arm == "stable" else arm
+        config["arms"][arm]["patches"][0] = str(materialize_runtime_driver(runtime_arm, output))
+    stable_source = EVAL_DIR / "dsh-bench" / "presets" / f"{stable_variant}.yml"
+    stable_resolved = materialize_stable_preset(output, stable_variant)
+    config["arms"]["stable"]["preset"] = "stable-ptc-eager-write" if stable_variant == "stable-eager-write" else "stable-ptc-eval"
     config["arms"]["stable"]["patches"] = [
-        str(stable_resolved) if item == str(stable_source) else item
+        str(stable_resolved) if item in {
+            str(stable_source), str(EVAL_DIR / "dsh-bench" / "presets" / "stable.yml")
+        } else item
         for item in config["arms"]["stable"]["patches"]
     ]
     path = output / "config.resolved.json"
@@ -133,7 +140,7 @@ def _run(args):
     # Always prove real preset mounting and request invariants locally before
     # opening a provider-facing proxy, even after billing was confirmed.
     from .offline_dry_run import run_dry_run
-    run_dry_run(Path(args.out).resolve() / "preflight")
+    run_dry_run(Path(args.out).resolve() / "preflight", getattr(args, "stable_variant", "stable"))
     _initialize_profiles(args, config)
     schedule = interleaved_schedule(args.tasks, args.reps)
     (Path(args.out) / "schedule.json").write_text(json.dumps(schedule, indent=2) + "\n", encoding="utf-8")
@@ -183,6 +190,7 @@ def main(argv: list[str] | None = None):
     parser.add_argument("--confirm-billing")
     parser.add_argument("--ptc-key-csv")
     parser.add_argument("--stable-key-csv")
+    parser.add_argument("--stable-variant", choices=["stable", "stable-eager-write"], default="stable")
     args = parser.parse_args(argv)
     try:
         if args.command == "resolve":

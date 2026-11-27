@@ -39,6 +39,16 @@ def test_aligned_presets_accept_only_the_stable_plugin_difference(tmp_path):
         compare_preset_files(ptc, stable)
 
 
+def test_eager_write_variant_changes_only_eager_tools_and_identity():
+    from pathlib import Path
+    root = Path(__file__).parents[1] / "dsh-bench" / "presets"
+    report = compare_preset_files(
+        root / "ptc.yml", root / "stable-eager-write.yml",
+        expected_eager_tools=["read", "grep", "glob", "edit", "write"],
+    )
+    assert report["aligned"] is True
+
+
 def test_overlay_differences_outside_plugin_rows_are_rejected(tmp_path):
     ptc = tmp_path / "ptc.yml"
     stable = tmp_path / "stable.yml"

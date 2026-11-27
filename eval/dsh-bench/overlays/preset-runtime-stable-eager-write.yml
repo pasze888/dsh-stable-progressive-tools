@@ -1,0 +1,9 @@
+- insert:
+    - id: agent-preset-registry
+      name: '@deepseek-ai/dsh-agent-preset-registry'
+      config:
+        default: stable-ptc-eager-write
+    - id: preset-driver
+      name: '../preset-driver.mjs'
+      config:
+        preset: stable-ptc-eager-write

@@ -19,11 +19,11 @@ def materialize_runtime_driver(arm: str, output: str | Path) -> Path:
     return destination
 
 
-def materialize_stable_preset(output: str | Path) -> Path:
+def materialize_stable_preset(output: str | Path, variant: str = "stable") -> Path:
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    source = EVAL_DIR / "dsh-bench" / "presets" / "stable.yml"
-    destination = output / "stable.resolved.yml"
+    source = EVAL_DIR / "dsh-bench" / "presets" / f"{variant}.yml"
+    destination = output / f"{variant}.resolved.yml"
     destination.write_text(
         source.read_text(encoding="utf-8").replace(
             "'../../../lib/index.mjs'", repr(str(PROJECT_ROOT / "lib" / "index.mjs")),
