@@ -67,6 +67,9 @@ def build_report(runs: str | Path, *, margin: float = 0.05, resamples: int = 10_
         },
         "missing_usage_runs": [f"{row['arm']}:{row['rid']}" for row in records if not usage_by_key.get((row["arm"], row["rid"]))],
     }
+    audit_path = runs / "l2-audit-reconciliation.json"
+    if audit_path.exists():
+        report["l2_audit"] = json.loads(audit_path.read_text(encoding="utf-8"))
     return report
 
 
