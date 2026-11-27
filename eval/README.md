@@ -53,6 +53,16 @@ timeouts, and provider retries in assigned-task costs. The primary route is the
 Anthropic endpoint. `route-openai.yml` documents the complete OpenAI-compatible
 fallback; do not mix protocols or endpoints mid-experiment.
 
+Run the full 18-task × two-arm real DSH/local-mock micro matrix through the P1
+entrypoint (zero billable calls):
+
+```sh
+uv run --directory eval python -m dsh_bench.runner micro
+```
+
+The explicitly gated `micro.live_smoke` command runs one real hidden-write task
+per arm; use only within an approved billing scope. See `micro/README.md`.
+
 ## Reports
 
 Mechanism input is a dsh-bench run directory containing `_map.jsonl` and
@@ -84,7 +94,16 @@ assigned task, and performs paired task-level bootstrap. It reports one-sided
 `<= 0.90`), two-sided 95% intervals, and exact McNemar results. Use
 `dsh_bench_metrics.mechanism.prefix_stability` for the 100% prefix gate.
 
-For offline reconciliation, export local files first; none of these commands
+Build the paired pass/cost/prefix/mechanism report after grading:
+
+```sh
+uv run --directory eval python -m dsh_bench.report runs --out runs/report.json
+```
+
+Archived `session.v4.jsonl.zstd` files are read as multiframe Zstandard streams.
+Only primary PTC requests (`tools_len=1`) enter prefix stability; auxiliary title
+requests remain in cost totals. For offline reconciliation, export local files
+first; none of these commands
 calls `bl` or a provider:
 
 ```sh

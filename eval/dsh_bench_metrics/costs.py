@@ -113,6 +113,24 @@ def ingest_l1(source: str | Path) -> dict[str, Any]:
     return _aggregate(_json_rows(Path(source)), "L1")
 
 
+def price_proxy_record(row: dict[str, Any], pricing: dict[str, float], source: str = "proxy") -> float:
+    input_tokens = row.get("input_tokens")
+    cache_read = row.get("cache_read_input_tokens", 0)
+    cache_write = row.get("cache_creation_input_tokens", 0)
+    output = row.get("output_tokens")
+    if any(not isinstance(value, int) or isinstance(value, bool) or value < 0
+           for value in (input_tokens, cache_read, cache_write, output)):
+        raise ValueError(f"{source}: missing/invalid provider usage")
+    if "chat/completions" in row.get("path", ""):
+        uncached = input_tokens - cache_read
+        if uncached < 0:
+            raise ValueError(f"{source}: cache_read above input")
+    else:
+        uncached = input_tokens + cache_write
+    return (cache_read * pricing["cache_hit"] + uncached * pricing["cache_miss"]
+            + output * pricing["output"]) / 1_000_000
+
+
 def ingest_l1_proxy(source: str | Path, arm: str, pricing: dict[str, float]) -> dict[str, Any]:
     """Calculate list-price L1 cost from raw proxy usage for one arm."""
     path = Path(source)
@@ -124,22 +142,7 @@ def ingest_l1_proxy(source: str | Path, arm: str, pricing: dict[str, float]) -> 
             row = json.loads(line)
         except json.JSONDecodeError as error:
             raise ValueError(f"{path}: malformed JSONL at line {line_number}") from error
-        input_tokens = row.get("input_tokens")
-        cache_read = row.get("cache_read_input_tokens", 0)
-        cache_write = row.get("cache_creation_input_tokens", 0)
-        output = row.get("output_tokens")
-        if any(not isinstance(value, int) or isinstance(value, bool) or value < 0
-               for value in (input_tokens, cache_read, cache_write, output)):
-            raise ValueError(f"{path}: line {line_number} has missing/invalid provider usage")
-        if "chat/completions" in row.get("path", ""):
-            uncached = input_tokens - cache_read
-            if uncached < 0:
-                raise ValueError(f"{path}: line {line_number} has cache_read above input")
-        else:
-            # Anthropic input_tokens excludes separately reported cached tokens.
-            uncached = input_tokens + cache_write
-        cost = (cache_read * pricing["cache_hit"] + uncached * pricing["cache_miss"]
-                + output * pricing["output"]) / 1_000_000
+        cost = price_proxy_record(row, pricing, f"{path}: line {line_number}")
         rows.append({"arm": arm, "actual_cost": cost})
     return _aggregate(rows, "L1")
 

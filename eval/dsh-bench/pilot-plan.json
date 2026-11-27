@@ -1,0 +1,25 @@
+{
+  "stage": "pilot",
+  "route": "Bailian deepseek-v4.1-flash-1017 / Anthropic primary",
+  "main_tasks": 12,
+  "main_repeats_per_arm": 1,
+  "main_runs": 24,
+  "micro_task_count": 18,
+  "micro_authorized_upper_bound_runs": 36,
+  "authorized_upper_bound_runs": 60,
+  "estimated_total_tokens": {"low": 3120000, "high": 11520000},
+  "estimated_list_cost_cny": {"low": 12.48, "high": 36.86},
+  "estimate_assumptions": "Peak list prices; 20% output share; no cache discount. Planning envelope, not a provider hard cap.",
+  "isolation": "env",
+  "isolation_strength": "soft",
+  "billing_confirmation": "Explicitly confirmed by user in session before execution",
+  "stage_1_requires_separate_confirmation": true,
+  "observed_variance": {
+    "pass_delta_sample_variance": 0.0,
+    "cost_ratio_sample_variance": 0.18169815951910986,
+    "cost_ratio_sample_stdev": 0.4262606708565897,
+    "discordant_pairs": 0
+  },
+  "frozen_stage_1_repeats_per_arm": 8,
+  "repeat_selection_rationale": "Zero pass variance and zero discordant pairs provide no power information; select the conservative maximum of the predeclared 6-8 range. Do not launch while Pilot cost/billing gates fail."
+}

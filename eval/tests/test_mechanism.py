@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import zstandard
+
 from dsh_bench_metrics.mechanism import collect_mechanism, prefix_stability
 
 
@@ -67,6 +69,20 @@ def test_collects_discovery_target_hits_and_validity_from_archives(tmp_path):
     assert report['summary']['ptc']['discovery_turns'] == 0
     assert report['exposed_subset']['stable']['runs'] == 1
     assert report['exposed_subset']['ptc']['runs'] == 0
+
+
+def test_reads_multiframe_zstd_archived_sessions(tmp_path):
+    logs = tmp_path / 'runs'
+    logs.mkdir()
+    (logs / '_map.jsonl').write_text('{"rid":"z","arm":"stable","task_id":"t","rep":0}\n', encoding='utf-8')
+    session = logs / '_logs' / 'z' / 'session' / 'nested'
+    session.mkdir(parents=True)
+    compressor = zstandard.ZstdCompressor()
+    first = json.dumps({'type':'tool/ptc-dispatch','data':{'rootCallId':'root','name':'search_tools','isError':False}}) + '\n'
+    second = json.dumps({'type':'tool/ptc-dispatch','data':{'rootCallId':'root','name':'describe_tools','isError':False}}) + '\n'
+    (session / 'session.v4.jsonl.zstd').write_bytes(compressor.compress(first.encode()) + compressor.compress(second.encode()))
+    report = collect_mechanism(logs)
+    assert report['runs'][0]['discovery_turns'] == 1
 
 
 def test_prefix_stability_allows_only_explicit_compaction_boundaries():

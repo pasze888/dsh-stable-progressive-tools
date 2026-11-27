@@ -107,6 +107,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
     def log_message(self, *_args):
         pass
 
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except (ConnectionError, TimeoutError, OSError):
+            self.close_connection = True
+
     def do_GET(self):
         if self.path == "/__health":
             self._send_json(200, {"ok": True})

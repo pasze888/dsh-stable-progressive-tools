@@ -8,10 +8,13 @@ they do not claim semantic task success.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable, Iterator
+
+import zstandard
 
 DISCOVERY_TOOLS = frozenset({"search_tools", "describe_tools"})
 DEFAULT_TARGET_TOOLS = frozenset({"write", "edit"})
@@ -20,10 +23,14 @@ DEFAULT_TARGET_TOOLS = frozenset({"write", "edit"})
 def _json_values(path: Path) -> Iterator[Any]:
     """Yield JSON values, skipping malformed JSONL lines and malformed files."""
     try:
-        text = path.read_text(encoding="utf-8")
+        if path.name.endswith(".zstd"):
+            with path.open("rb") as raw, zstandard.ZstdDecompressor().stream_reader(raw) as reader:
+                text = reader.read().decode("utf-8")
+        else:
+            text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return
-    if path.suffix.lower() == ".jsonl":
+    if path.suffix.lower() == ".jsonl" or path.name.endswith(".jsonl.zstd"):
         for line in text.splitlines():
             try:
                 yield json.loads(line)
@@ -49,7 +56,7 @@ def _walk(value: Any) -> Iterator[dict[str, Any]]:
 def _dispatches(session: Path) -> Iterator[dict[str, Any]]:
     try:
         paths = sorted(
-            (p for p in session.rglob("*") if p.is_file() and p.suffix.lower() in {".json", ".jsonl"}),
+            (p for p in session.rglob("*") if p.is_file() and (p.suffix.lower() in {".json", ".jsonl"} or p.name.endswith(".jsonl.zstd"))),
             key=lambda p: str(p),
         )
     except OSError:
