@@ -11,6 +11,7 @@ import argparse
 import json
 import math
 import random
+import statistics
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Iterable
@@ -118,6 +119,12 @@ def analyze_ab(
     )
     ratio = stable_total / ptc_total if stable_total is not None and ptc_total not in (None, 0) else None
 
+    task_ratios = [task["cost_ratio"] for task in tasks if task["cost_ratio"] is not None]
+    comparable_cost_tasks = [task for task in tasks if task["stable_cost"] is not None and task["ptc_cost"] is not None]
+    stable_cheaper_share = (
+        sum(task["stable_cost"] < task["ptc_cost"] for task in comparable_cost_tasks) / len(comparable_cost_tasks)
+        if comparable_cost_tasks and len(comparable_cost_tasks) == len(tasks) else None
+    )
     rng = random.Random(seed)
     boot_deltas: list[float] = []
     boot_ratios: list[float] = []
@@ -151,6 +158,8 @@ def analyze_ab(
         "cost_ratio_upper95": upper,
         "cost_gate": upper <= COST_RATIO_THRESHOLD if upper is not None else None,
         "cost_status": "ok" if ratio is not None else "missing",
+        "median_task_cost_ratio": statistics.median(task_ratios) if len(task_ratios) == len(tasks) else None,
+        "stable_cheaper_task_share": stable_cheaper_share,
         "bootstrap_resamples": resamples,
         "seed": seed,
     }

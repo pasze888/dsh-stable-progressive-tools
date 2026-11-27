@@ -33,6 +33,8 @@ def test_task_replicate_means_and_total_cost_include_failed_runs():
     assert result['ptc_cost_total'] == 9
     assert result['cost_ratio'] == pytest.approx(7 / 9)
     assert result['mcnemar'] == {'stable_only': 1, 'ptc_only': 1, 'p_value': 1.0}
+    assert result['stable_cheaper_task_share'] == pytest.approx(2 / 3)
+    assert result['median_task_cost_ratio'] == pytest.approx(0.75)
 
 
 def test_bootstrap_is_deterministic_and_has_exact_default_count():
@@ -67,6 +69,7 @@ def test_missing_cost_never_becomes_zero():
     assert result['cost_ratio_upper95'] is None
     assert result['cost_gate'] is None
     assert result['cost_status'] == 'missing'
+    assert result['stable_cheaper_task_share'] is None
 
 
 def test_mcnemar_uses_exact_two_sided_binomial_tail():

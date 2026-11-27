@@ -107,6 +107,20 @@ Build the paired pass/cost/prefix/mechanism report after grading:
 uv run --directory eval python -m dsh_bench.report runs --out runs/report.json
 ```
 
+For exact workspace diffs, all-tool error rates, cold/warm and recovery
+diagnostics, and provider-reasoning audit alignment:
+
+```sh
+uv run --directory eval python -m dsh_bench_metrics.deep_metrics compare \
+  runs/pilot-main-v2 runs/eager-write-pilot-v2 \
+  --bench-dir "$DSH_BENCH_DIR" --out runs/deep-metrics-comparison.json
+```
+
+The comparison is offline-only: it never replays recorded commands or invokes a
+provider. Channel attribution remains explicitly heuristic; missing audit or
+session evidence is reported as unavailable rather than zero. The next
+confirmatory design is frozen in `docs/evaluations/2026-11-27-confirmatory-design.md`.
+
 Archived `session.v4.jsonl.zstd` files are read as multiframe Zstandard streams.
 Only primary PTC requests (`tools_len=1`) enter prefix stability; auxiliary title
 requests remain in cost totals. For offline reconciliation, export local files
