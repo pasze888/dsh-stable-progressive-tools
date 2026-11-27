@@ -1,6 +1,8 @@
 {
   "stage": "pilot",
   "route": "Bailian deepseek-v4.1-flash-1017 / Anthropic primary",
+  "billing_model": "pay-as-you-go; vouchers deduct payment but do not change resource consumption",
+  "verified_prices_cny_per_mtok": {"peak": {"input": 2, "output": 8, "cache_hit": 0.04}, "offpeak": {"input": 1, "output": 4, "cache_hit": 0.02}},
   "main_tasks": 12,
   "main_repeats_per_arm": 1,
   "main_runs": 24,
