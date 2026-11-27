@@ -1,0 +1,1258 @@
+{
+  "version": 1,
+  "metadata": {
+    "id": "stable-ptc-eval-production-search-recall",
+    "preset": "stable-ptc-eval",
+    "dshVersion": "0.2.2-rc.2",
+    "platform": "linux",
+    "source": "Live offline DeepSeekHarness Tool Catalog via search_tools and describe_tools",
+    "queryCount": 100
+  },
+  "catalog": [
+    {
+      "name": "ask_user_question",
+      "description": "Ask the user a concise question when you need confirmation, a choice, or missing information before proceeding. An answer item with empty selected and no custom means the user skipped that question: continue without it, do not ask it again, and do not treat the skip as permission."
+    },
+    {
+      "name": "bash",
+      "description": "Execute a bash command (`bash -c`) and return its stdout/stderr. Each call runs in a fresh shell; pass `workdir` instead of using `cd`. Managed `$DSH_*` variables expose current harness environment facts. Long output is truncated to its tail; the full output is saved to a file whose path is reported when available. Provide `description` before `command` in the arguments. Before any delete or move, verify that the resolved absolute target path is the intended one; never run it against a computed path you have not checked. An unset variable expands to an empty string, so guard variables in such paths with `${VAR:?}`. Commands may run under a file sandbox; a blocked file operation is reported as `[sandbox: file access denied under <mode> mode]`, a policy denial: do not retry another way."
+    },
+    {
+      "name": "create_goal",
+      "description": "Create a persisted goal that keeps this session working across automatic continuation rounds. Use it when the direct human request is a long-running objective, even if the user did not say \"goal\"; not for single-turn work."
+    },
+    {
+      "name": "edit",
+      "description": "Edit an existing UTF-8 text file by replacing literal text."
+    },
+    {
+      "name": "get_goal",
+      "description": "Read the current session goal, including the id and revision that update_goal requires."
+    },
+    {
+      "name": "glob",
+      "description": "Find files, not directories, whose paths match a glob pattern, including hidden and ignored files. Returns up to 100 paths in modification-time order; a larger result keeps the first paths and reports where the complete list was saved."
+    },
+    {
+      "name": "grep",
+      "description": "Search file contents with a ripgrep regular expression. Returns matching lines with line numbers, grouped by file. Returns up to 250 matches; a larger result reports where the complete match list was saved."
+    },
+    {
+      "name": "job_kill",
+      "description": "Request cancellation of a running background job."
+    },
+    {
+      "name": "job_list",
+      "description": "List your background jobs (running and finished) with their ids, kinds, and statuses."
+    },
+    {
+      "name": "job_output",
+      "description": "Read a background job: output since the previous read for stream jobs, or the result of a finished final-output job."
+    },
+    {
+      "name": "list_agents",
+      "description": "List your entire subagent tree: the root agent and all reachable continuable descendants, including yourself. Rows carry names, descriptions, and status. A descendant's name is its path from the root, such as reviewer/checker. You can message any other agent in the subagent tree. running means it is working; inactive means no turn is executing; it does not indicate task completion, success, or failure. corrupt, unsupported, or unavailable means this row's own descendants could not be read; the row itself is still a member you can message. While you remain active, you will be notified when a direct child finishes; there is no need to keep checking its status. Use send_message to continue the conversation."
+    },
+    {
+      "name": "list_subagent_models",
+      "description": "Inspect the routes available for explicit subagent model selection. No arguments: authorized providers. `provider`: that provider's authorized models. `provider` + `model`: that model and its reasoning efforts. Query when choosing an explicit child route or reasoning effort. Omit optional fields rather than sending empty strings."
+    },
+    {
+      "name": "plugin_manager",
+      "description": "List plugins or bundles in the current profile, enable or disable them, install a bundle, or remove an installed bundle. Every action requires danger-full-access permission or approval for this call. Approval does not change the session permission mode. Changes affect every session in this profile. List first to obtain exact identifiers. Package installation can execute allowed build scripts. Live profiles apply changes immediately, including upgrades of installed packages; a change result that is not applied carries nextStep, which says what to do or tell the user. Unmet DSH version requirements (engines.dsh, else DSH peer dependencies) block installation and activation. Version exemptions risk crashes and data loss: warn the user and obtain explicit permission for the exact plugin and runtime versions before granting one."
+    },
+    {
+      "name": "present",
+      "description": "Declare existing files as final deliverables for the user. Hosts may show presented files only after your turn ends, so call it once the files are final. If the user needs to review files earlier, such as before a tool call that waits for their answer, link them in your message instead. Use it when the user needs a separate file, especially Office documents, spreadsheets, and slide decks; prefer your final response when that suffices. The user opens the current files; their contents are not copied."
+    },
+    {
+      "name": "read",
+      "description": "Read a UTF-8 text file and return line-numbered content."
+    },
+    {
+      "name": "read_image",
+      "description": "Read a PNG/JPEG/WebP/GIF file and return the image itself. Large images are downscaled automatically; do not install image libraries or create thumbnails to inspect an image."
+    },
+    {
+      "name": "schedule_create",
+      "description": "Create a scheduled task. At each occurrence of rrule, prompt is delivered to the target session as a scheduled message from the user. The result includes the task id and the next occurrence as scheduledAt in UTC and scheduledAtLocal in the zone of rrule. After downtime, only the latest missed occurrence is delivered. Delivery can repeat after a crash."
+    },
+    {
+      "name": "schedule_edit",
+      "description": "Update, pause, resume, or delete one scheduled task by id. Deleting does not retract queued messages."
+    },
+    {
+      "name": "schedule_list",
+      "description": "List scheduled tasks, including tasks created from other sessions. Active tasks come first, ordered by scheduledAt."
+    },
+    {
+      "name": "schedule_view",
+      "description": "View one scheduled task by id."
+    },
+    {
+      "name": "send_message",
+      "description": "Send a message to an agent. A working agent receives it at its next step; an idle agent starts a new turn with it. Returns delivery confirmation."
+    },
+    {
+      "name": "skill",
+      "description": "Load the full instructions for a skill. Call it before acting on a task that names or clearly matches a skill in the session skill catalog."
+    },
+    {
+      "name": "subagent",
+      "description": "Delegate a self-contained task to a subagent (a separate agent that works in its own context) to offload focused, independent work — research, a scoped implementation, an analysis — so it does not consume this conversation's context. The subagent returns its result, not its intermediate steps. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes. Omit `provider`, `model`, and `reasoning_effort` to use child defaults, falling back to compatible parent values."
+    },
+    {
+      "name": "subagent_fork",
+      "description": "Delegate a task to a subagent that inherits this conversation: a child agent seeded with all completed turns so far (it does not see the current in-flight turn). Use this when the subtask builds on this conversation's context — a follow-up analysis, a review, a continuation — without consuming this conversation's context for the work itself. You receive its result, not its intermediate steps. This tool starts an independently managed subagent and immediately returns its name. If you are still online when it finishes, the runtime automatically delivers its completion notice. The notice includes the final answer unless the child sent you a message just before finishing. Use `send_message` to steer it while running or continue its conversation after it finishes."
+    },
+    {
+      "name": "todo_write",
+      "description": "Record and update a task list to plan multi-step work and show progress; skip it for trivial single-step tasks. Add one todo per concrete step before you start. While work remains, keep the todos being worked on `in_progress`, several only when work runs in parallel. Mark each todo `completed` as soon as it is done."
+    },
+    {
+      "name": "update_goal",
+      "description": "Update the current goal."
+    },
+    {
+      "name": "wait_agent",
+      "description": "Wait for input at your next step, including agent messages, completion notifications, and user steering. Returns immediately if new input is pending. `timedOut: false` means new input is pending. Pending input is delivered to the model after code execution finishes."
+    },
+    {
+      "name": "web_fetch",
+      "description": "Fetch the content of a specific HTTP(S) URL and return it decoded to text."
+    },
+    {
+      "name": "web_search",
+      "description": "Search the web for current information. Returns an optional summary answer and a list of source URLs."
+    },
+    {
+      "name": "workflow",
+      "description": "Run a JavaScript workflow script that orchestrates subagents at scale. Use this for work that fans out across many independent pieces — an audit over many files, a migration, multi-angle research, adversarial verification of findings — where you write the orchestration as a script instead of delegating turn by turn.\n\nScript-body hooks:\n- `agent(prompt, opts?): Promise<any>` — run one subagent to completion. Without `opts.schema` it resolves to the child's final text; with `opts.schema` (an object-rooted JSON Schema using ONLY type/properties/required/additionalProperties/items/enum/const/oneOf) it resolves to the validated object. Resolves `null` when the child fails (filter with `.filter(Boolean)`). Other opts: `label` (display), `phase` (progress group), and independent `provider`/`model` LLM target overrides.\n- `pipeline(items, ...stages): Promise<any[]>` — run each item through the stages independently with NO barrier between stages (prefer this for multi-stage work). Each stage receives `(prev, item, index)`. A stage throw drops that ITEM to `null` and skips its remaining stages.\n- `parallel(thunks): Promise<any[]>` — run zero-argument functions concurrently and await ALL of them (a barrier; use only when a stage genuinely needs every prior result together). A throwing thunk resolves to `null`.\n- `phase(title)` — start a progress phase; `log(message)` — narrate progress; `args` — the tool call's `args` input, verbatim.\n\nMisused hooks (bad arguments, unknown options, unsupported schemas, tripped caps) end the whole script instead of producing `null`. The script has no filesystem, network, timer, or Node.js APIs; the agents do the work."
+    },
+    {
+      "name": "working_directory",
+      "description": "Read the current working directory, or change it with cd. Relative paths use the current directory. Existing shells and running processes keep their own directories."
+    },
+    {
+      "name": "write",
+      "description": "Create or fully replace a UTF-8 text file."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q001",
+      "query": "read a UTF-8 text file with line numbers",
+      "relevant": [
+        "read"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q002",
+      "query": "open a source file and show its contents",
+      "relevant": [
+        "read"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q003",
+      "query": "show numbered lines from an existing text document",
+      "relevant": [
+        "read"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q004",
+      "query": "view a PNG screenshot as an image",
+      "relevant": [
+        "read_image"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q005",
+      "query": "查看这张 PNG 截图",
+      "relevant": [
+        "read_image"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q006",
+      "query": "inspect a JPEG picture visually instead of reading text",
+      "relevant": [
+        "read_image"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q007",
+      "query": "replace literal text in an existing file",
+      "relevant": [
+        "edit"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q008",
+      "query": "修改现有文件中的一段文字",
+      "relevant": [
+        "edit"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q009",
+      "query": "modify an existing file without creating a new one",
+      "relevant": [
+        "edit"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q010",
+      "query": "create a new UTF-8 text file",
+      "relevant": [
+        "write"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q011",
+      "query": "fully replace a file with new content",
+      "relevant": [
+        "write"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q012",
+      "query": "新建一个文本文件并写入内容",
+      "relevant": [
+        "write"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q013",
+      "query": "find file paths matching a wildcard glob pattern",
+      "relevant": [
+        "glob"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q014",
+      "query": "locate hidden and ignored files by path pattern",
+      "relevant": [
+        "glob"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q015",
+      "query": "按通配符查找文件路径",
+      "relevant": [
+        "glob"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q016",
+      "query": "search file contents with a regular expression",
+      "relevant": [
+        "grep"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q017",
+      "query": "用正则表达式搜索文件内容",
+      "relevant": [
+        "grep"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q018",
+      "query": "find matching lines inside files rather than matching filenames",
+      "relevant": [
+        "grep"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q019",
+      "query": "execute a bash shell command",
+      "relevant": [
+        "bash"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q020",
+      "query": "run a command and capture stdout and stderr",
+      "relevant": [
+        "bash"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q021",
+      "query": "执行一个 shell 命令",
+      "relevant": [
+        "bash"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q022",
+      "query": "show the current working directory",
+      "relevant": [
+        "working_directory"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q023",
+      "query": "change the session cwd to another directory",
+      "relevant": [
+        "working_directory"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q024",
+      "query": "查看或切换当前工作目录",
+      "relevant": [
+        "working_directory"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q025",
+      "query": "search the web for current information",
+      "relevant": [
+        "web_search"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q026",
+      "query": "look up recent sources on the internet",
+      "relevant": [
+        "web_search"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q027",
+      "query": "联网搜索最新资料",
+      "relevant": [
+        "web_search"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q028",
+      "query": "fetch the content of one specific HTTPS URL",
+      "relevant": [
+        "web_fetch"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q029",
+      "query": "download and decode a single web page",
+      "relevant": [
+        "web_fetch"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q030",
+      "query": "抓取指定网址的网页内容",
+      "relevant": [
+        "web_fetch"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q031",
+      "query": "create a recurring scheduled task",
+      "relevant": [
+        "schedule_create"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q032",
+      "query": "schedule a one-time reminder for a future instant",
+      "relevant": [
+        "schedule_create"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q033",
+      "query": "创建一个定时任务",
+      "relevant": [
+        "schedule_create"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q034",
+      "query": "pause or resume an existing schedule",
+      "relevant": [
+        "schedule_edit"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q035",
+      "query": "delete a scheduled task without listing schedules",
+      "relevant": [
+        "schedule_edit"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q036",
+      "query": "修改定时任务的执行时间",
+      "relevant": [
+        "schedule_edit"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q037",
+      "query": "list active scheduled tasks by next occurrence",
+      "relevant": [
+        "schedule_list"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q038",
+      "query": "列出所有定时任务",
+      "relevant": [
+        "schedule_list"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q039",
+      "query": "view the details of one scheduled task by id",
+      "relevant": [
+        "schedule_view"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q040",
+      "query": "查看某个定时任务的详情",
+      "relevant": [
+        "schedule_view"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q041",
+      "query": "record a task list and show multi-step work progress",
+      "relevant": [
+        "todo_write"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q042",
+      "query": "更新待办事项并标记已完成",
+      "relevant": [
+        "todo_write"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q043",
+      "query": "plan concrete steps and mark the current step in progress",
+      "relevant": [
+        "todo_write"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q044",
+      "query": "ask the user to choose from concise options",
+      "relevant": [
+        "ask_user_question"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q045",
+      "query": "向用户询问缺失的信息",
+      "relevant": [
+        "ask_user_question"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q046",
+      "query": "request confirmation before proceeding",
+      "relevant": [
+        "ask_user_question"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q047",
+      "query": "load the full instructions for a named skill",
+      "relevant": [
+        "skill"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q048",
+      "query": "加载指定技能的完整说明",
+      "relevant": [
+        "skill"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q049",
+      "query": "read the instructions for a matching available skill",
+      "relevant": [
+        "skill"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q050",
+      "query": "declare an existing file as a final deliverable",
+      "relevant": [
+        "present"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q051",
+      "query": "publish an Office document for separate download",
+      "relevant": [
+        "present"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q052",
+      "query": "把生成的文件作为交付物展示给用户",
+      "relevant": [
+        "present"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q053",
+      "query": "install a plugin bundle in the current profile",
+      "relevant": [
+        "plugin_manager"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q054",
+      "query": "enable or disable an installed plugin",
+      "relevant": [
+        "plugin_manager"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q055",
+      "query": "管理插件包的安装和启用",
+      "relevant": [
+        "plugin_manager"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q056",
+      "query": "create a persisted goal for long-running work",
+      "relevant": [
+        "create_goal"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q057",
+      "query": "创建一个跨多轮自动继续的目标",
+      "relevant": [
+        "create_goal"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q058",
+      "query": "read the current goal id and revision",
+      "relevant": [
+        "get_goal"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q059",
+      "query": "读取当前目标的编号和修订版本",
+      "relevant": [
+        "get_goal"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q060",
+      "query": "pause resume or complete the current goal",
+      "relevant": [
+        "update_goal"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q061",
+      "query": "更新当前目标的状态",
+      "relevant": [
+        "update_goal"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q062",
+      "query": "list running and finished background jobs",
+      "relevant": [
+        "job_list"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q063",
+      "query": "列出后台任务的运行状态",
+      "relevant": [
+        "job_list"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q064",
+      "query": "collect the output of a finished background job",
+      "relevant": [
+        "job_output"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q065",
+      "query": "读取后台任务的输出",
+      "relevant": [
+        "job_output"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q066",
+      "query": "request cancellation of a running background job",
+      "relevant": [
+        "job_kill"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q067",
+      "query": "取消正在运行的后台任务",
+      "relevant": [
+        "job_kill"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q068",
+      "query": "delegate a self-contained task to an independent subagent",
+      "relevant": [
+        "subagent"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q069",
+      "query": "派一个子代理独立完成研究任务",
+      "relevant": [
+        "subagent"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q070",
+      "query": "offload focused work to a separate agent context",
+      "relevant": [
+        "subagent"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q071",
+      "query": "delegate a child agent that inherits this conversation",
+      "relevant": [
+        "subagent_fork"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q072",
+      "query": "创建继承当前对话上下文的子代理",
+      "relevant": [
+        "subagent_fork"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q073",
+      "query": "list the subagent tree and agent statuses",
+      "relevant": [
+        "list_agents"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q074",
+      "query": "查看代理树和每个代理的状态",
+      "relevant": [
+        "list_agents"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q075",
+      "query": "inspect authorized provider models for explicit subagent routing",
+      "relevant": [
+        "list_subagent_models"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q076",
+      "query": "查询子代理可选择的模型和推理档位",
+      "relevant": [
+        "list_subagent_models"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q077",
+      "query": "send a message to another agent",
+      "relevant": [
+        "send_message"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q078",
+      "query": "给另一个代理发送消息",
+      "relevant": [
+        "send_message"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q079",
+      "query": "wait for agent messages completion notices or user steering",
+      "relevant": [
+        "wait_agent"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q080",
+      "query": "等待其他代理的消息或完成通知",
+      "relevant": [
+        "wait_agent"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q081",
+      "query": "orchestrate many subagents with a JavaScript workflow script",
+      "relevant": [
+        "workflow"
+      ],
+      "language": "en",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q082",
+      "query": "fan out independent work through pipeline and parallel stages",
+      "relevant": [
+        "workflow"
+      ],
+      "language": "en",
+      "categories": [
+        "synonym"
+      ]
+    },
+    {
+      "id": "q083",
+      "query": "用脚本编排大量子代理并行工作",
+      "relevant": [
+        "workflow"
+      ],
+      "language": "zh",
+      "categories": [
+        "direct"
+      ]
+    },
+    {
+      "id": "q084",
+      "query": "read a file and search its contents for matching lines",
+      "relevant": [
+        "read",
+        "grep"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q085",
+      "query": "find source paths by wildcard then open their text",
+      "relevant": [
+        "glob",
+        "read"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q086",
+      "query": "create a new file and modify an existing file",
+      "relevant": [
+        "write",
+        "edit"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q087",
+      "query": "search for current sources and fetch the selected page",
+      "relevant": [
+        "web_search",
+        "web_fetch"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q088",
+      "query": "create a schedule and then list active schedules",
+      "relevant": [
+        "schedule_create",
+        "schedule_list"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q089",
+      "query": "list background jobs and collect one job result",
+      "relevant": [
+        "job_list",
+        "job_output"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q090",
+      "query": "delegate a task then message the child and wait for its notice",
+      "relevant": [
+        "subagent",
+        "send_message",
+        "wait_agent"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q091",
+      "query": "read the current goal revision and then update its status",
+      "relevant": [
+        "get_goal",
+        "update_goal"
+      ],
+      "language": "en",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q092",
+      "query": "读取文件并用正则搜索其中的内容",
+      "relevant": [
+        "read",
+        "grep"
+      ],
+      "language": "zh",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q093",
+      "query": "先按通配符找文件再读取文本",
+      "relevant": [
+        "glob",
+        "read"
+      ],
+      "language": "zh",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q094",
+      "query": "先联网搜索再抓取选中的网页",
+      "relevant": [
+        "web_search",
+        "web_fetch"
+      ],
+      "language": "zh",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q095",
+      "query": "列出定时任务并查看其中一个详情",
+      "relevant": [
+        "schedule_list",
+        "schedule_view"
+      ],
+      "language": "zh",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q096",
+      "query": "派发子代理后发送消息并等待完成",
+      "relevant": [
+        "subagent",
+        "send_message",
+        "wait_agent"
+      ],
+      "language": "zh",
+      "categories": [
+        "multi-tool"
+      ]
+    },
+    {
+      "id": "q097",
+      "query": "inspect an image visually rather than reading a UTF-8 file",
+      "relevant": [
+        "read_image"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q098",
+      "query": "track a long-running objective rather than a short todo list",
+      "relevant": [
+        "create_goal"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q099",
+      "query": "use one child with inherited context rather than a large orchestration script",
+      "relevant": [
+        "subagent_fork"
+      ],
+      "language": "en",
+      "categories": [
+        "confusable"
+      ]
+    },
+    {
+      "id": "q100",
+      "query": "覆盖写入整个文件，而不是只替换一小段",
+      "relevant": [
+        "write"
+      ],
+      "language": "zh",
+      "categories": [
+        "confusable"
+      ]
+    }
+  ]
+}
